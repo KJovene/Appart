@@ -118,7 +118,7 @@ const F = {
       f.scale.set(w * .24, .012, w * .1); f.rotation.set(0, -r, .5 + t * .5, 'YXZ');
     }
   },
-  miroir(a, w, d, h) { a.box(w, h, d, 0, 0, 0, noir(), .01); a.box(w - .03, h - .03, .004, 0, .015, d / 2, mat('#dfe8ea', .04, 1, { envMapIntensity: 1.2 })); },
+  miroir(a, w, d, h, c, o) { a.box(w, h, d, 0, 0, 0, o.sansCouleur ? noir() : c, .01); a.box(w - .03, h - .03, .004, 0, .015, d / 2, mat('#dfe8ea', .04, 1, { envMapIntensity: 1.2 })).userData.glace = [w - .03, h - .03]; },
   frigo(a, w, d, h, c) {
     const f = h * .32; a.box(w, h - .03, d - .05, 0, .03, -.025, c, .008); a.box(w - .04, .03, d - .1, 0, 0, -.02, noir());
     a.box(w, f - .008, .05, 0, .035, d / 2 - .025, c, .012); a.box(w, h - f - .045, .05, 0, f + .04, d / 2 - .025, c, .012);
@@ -164,6 +164,12 @@ const F = {
   },
   lavabo(a, w, d, h, c) { a.box(w * .3, h - .14, d * .4, 0, 0, -d * .28, c, .03); a.box(w, .14, d, 0, h - .14, 0, c, .06); a.cyl(.5, .5, .004, 0, h - .001, .03, mat('#d4d8da', .4), 36).scale.set(w * .74, 1, d * .62); F.robinet(a, 0, h, -d / 2 + .06, .6); },
   vasque(a, w, d, h, c) { F.rangement(a, w, d, h - .1, c, { tiroirs: 1, pas: .32, col: .8, pl: .1 }); a.box(w + .01, .1, d, 0, h - .1, 0, blanc(), .012); a.box(w * .6, .004, d * .6, 0, h - .001, .03, mat('#d4d8da', .4)); F.robinet(a, 0, h, -d / 2 + .06, .7); },
+  vasquemiroir(a, w, d, h, c, o) {           // le meuble garde sa hauteur d'usage, le miroir prend le reste
+    const b = Math.min(.86, h * .55), y = b + Math.min(.2, (h - b) * .2), m = atelier(); F.vasque(a, w, d, b, c, o);
+    a.box(w, h - b, .02, 0, b, -d / 2 + .01, c, .004);
+    F.miroir(m, w - .04, .025, h - y - .06, c, {}); m.g.position.set(0, y, -d / 2 + .0325); a.g.add(m.g);
+    a.box(w * .6, .025, .07, 0, h - .035, -d / 2 + .055, mat('#fffdf5', .4, 0, { emissive: '#fff3d6', emissiveIntensity: .7 }), .006);
+  },
   douche(a, w, d, h) {
     a.box(w, .04, d, 0, 0, 0, blanc(), .015); a.box(w - .1, .003, d - .1, 0, .04, 0, mat('#e3e6e7', .6)); a.cyl(.045, .045, .004, w / 2 - .14, .043, -d / 2 + .14, inox());
     const g = mat('#bfe0e4', .05, 0, { transparent: true, opacity: .28, depthWrite: false }); for (const s of [-1, 1]) { const v = a.box(w / 2 - .01, h - .05, .008, s * w / 4, .045, d / 2 - .012 - (s > 0 ? .02 : 0), g); v.castShadow = false; }
@@ -227,6 +233,8 @@ const CAT = Object.fromEntries([
   ['wc', 'WC', "Salle d'eau", .37, .64, .78, '#f3f3f0', 'wc'],
   ['lavabo', 'Lavabo', "Salle d'eau", .60, .45, .85, '#f3f3f0', 'lavabo'],
   ['vasque', 'Meuble vasque', "Salle d'eau", .80, .46, .86, BOIS, 'vasque'],
+  ['vasquemiroir', 'Meuble vasque avec miroir', "Salle d'eau", .80, .46, 1.95, BOIS, 'vasquemiroir', { mots: 'salle de bain lavabo' }],
+  ['miroirmural', 'Miroir mural', "Salle d'eau", .60, .03, .80, NOIR, 'miroir', { z: 1.10, mots: 'salle de bain' }],
   ['douche', 'Douche', "Salle d'eau", 1.20, .88, 2.00, '#f3f3f0', 'douche', { sansCouleur: 1 }],
   ['baignoire', 'Baignoire', "Salle d'eau", 1.70, .70, .56, '#f3f3f0', 'baignoire'],
   ['colonne', 'Colonne de rangement', "Salle d'eau", .35, .32, 1.70, '#f3f3f0', 'colonne'],

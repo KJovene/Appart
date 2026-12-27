@@ -8,6 +8,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 /* ---------- État ---------- */
 const SOLS = [['chene', 'Chêne clair', '#c9a273'], ['noyer', 'Bois foncé', '#80583a'], ['gris', 'Gris clair', '#b9bab6'], ['beton', 'Béton', '#8f9290']];
 const MURS = [['#f4f4f1', 'Blanc'], ['#e6ddcd', 'Lin'], ['#c5d3cf', 'Vert d\'eau'], ['#b9cbd6', 'Bleu clair'], ['#dcb9a6', 'Terre rose'], ['#9aa3a6', 'Gris']];
+const tactile = matchMedia('(pointer:coarse)').matches;
 const pref = Object.assign({ coupe: 1.2, heure: 16, saison: 172, aimant: true, noms: true }, store.get('t2-prefs'));
 const savePref = () => store.set('t2-prefs', pref);
 
@@ -206,12 +207,23 @@ function eclairer() {
 
 /* ---------- Meubles ---------- */
 const objets = new Map();
+const jeter = o => { o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.isReflector) n.dispose(); }); meublesG.remove(o); };
+const reflets = new Set(); let enReflet = false;
+function refleter(o) {                       // pose un vrai reflet devant chaque glace ; vue dans un autre miroir, elle reste une simple plaque claire
+  if (!THREE.Reflector) return; const L = []; o.traverse(n => n.userData.glace && L.push(n));
+  for (const n of L) {
+    const t = tactile ? 768 : 1024, r = new THREE.Reflector(new THREE.PlaneGeometry(...n.userData.glace), { textureWidth: t, textureHeight: t, color: new THREE.Color().setRGB(.49, .5, .5) }), rendre = r.onBeforeRender, jeterR = r.dispose;
+    r.position.copy(n.position); r.position.z += .004; reflets.add(r); r.dispose = () => { reflets.delete(r); jeterR(); };
+    r.onBeforeRender = (a, b, c) => { if (enReflet || vue === 'plan') return; enReflet = true; for (const x of reflets) x.visible = false; try { rendre(a, b, c); } finally { for (const x of reflets) x.visible = true; enReflet = false; } };
+    n.parent.add(r);
+  }
+}
 function placer(it) {
   const k = [it.type, it.w, it.d, it.h, it.c].join(); let o = objets.get(it.id);
-  if (!o || o.userData.k !== k) { if (o) { o.traverse(n => n.geometry && n.geometry.dispose()); meublesG.remove(o); } o = construire(it); o.userData = { id: it.id, k }; objets.set(it.id, o); meublesG.add(o); }
+  if (!o || o.userData.k !== k) { if (o) { jeter(o); } o = construire(it); refleter(o); o.userData = { id: it.id, k }; objets.set(it.id, o); meublesG.add(o); }
   o.position.set(it.x, it.z, -it.y); o.rotation.y = it.r * rad;
 }
-function toutPlacer() { const ids = new Set(items().map(i => i.id)); for (const [id, o] of objets) if (!ids.has(id)) { o.traverse(n => n.geometry && n.geometry.dispose()); meublesG.remove(o); objets.delete(id); } items().forEach(placer); redessine(); }
+function toutPlacer() { const ids = new Set(items().map(i => i.id)); for (const [id, o] of objets) if (!ids.has(id)) { jeter(o); objets.delete(id); } items().forEach(placer); redessine(); }
 
 /* ---------- Sélection, cotes, poignées ---------- */
 const ligneSel = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ depthTest: false, transparent: true })); ligneSel.renderOrder = 9;
@@ -304,7 +316,7 @@ const AIDE = {
   visite: 'Glissez pour regarder, cliquez au sol pour avancer. Au clavier : flèches ou ZQSD. Cliquez une porte pour l\'ouvrir.'
 };
 let cible = null, glisse = null;
-const tactile = matchMedia('(pointer:coarse)').matches, AIDE_T = {
+const AIDE_T = {
   maquette: 'Touchez un meuble, puis glissez-le. Un doigt sur le fond pour tourner, deux pour zoomer.',
   plan: 'Touchez un meuble, puis glissez-le. Pincez pour zoomer.',
   visite: 'Glissez pour regarder, touchez le sol pour avancer ou une porte pour l\'ouvrir.'
