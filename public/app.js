@@ -455,7 +455,7 @@ const cm = v => Math.round(v * 100);
 for (const r of RAYONS) {
   const s = document.createElement('div'); s.className = 'rayon'; s.append(Object.assign(document.createElement('h2'), { textContent: r })); const g = document.createElement('div'); g.className = 'tuiles'; s.append(g);
   for (const t of Object.values(CAT).filter(t => t.rayon === r)) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tuile'; b.dataset.t = t.id; b.dataset.q = sansAccent(t.nom + ' ' + r); const c = document.createElement('canvas'); c.width = 240; c.height = 170;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tuile'; b.dataset.t = t.id; b.dataset.q = sansAccent(t.nom + ' ' + r + ' ' + (t.o.mots || '')); const c = document.createElement('canvas'); c.width = 240; c.height = 170;
     b.append(c, t.nom, Object.assign(document.createElement('small'), { textContent: `${cm(t.w)} × ${cm(t.d)} × ${cm(t.h)} cm` })); g.append(b);
     let tire = false;
     b.onclick = () => { if (tire) { tire = false; return; } ajouter(t.id); };

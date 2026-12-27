@@ -40,11 +40,11 @@ const F = {
       a.box(iw / n - .03, h * .42, bk * .6, x, sh + .04, -d / 2 + bk * 1.02, c, .07).rotation.x = -.12;
     }
   },
-  angle(a, w, d, h, c) {
-    const p = Math.min(.92, d * .62), l = Math.min(.95, w * .42);
+  angle(a, w, d, h, c, o) {                 // méridienne à droite vue de face, à gauche avec l'option « gauche »
+    const p = Math.min(.92, d * .62), l = Math.min(.95, w * .42), x = (o.gauche ? -1 : 1) * (w / 2 - l / 2);
     const g2 = atelier(); F.canape(g2, w, p, h, c); g2.g.position.z = -d / 2 + p / 2; a.g.add(g2.g);
-    a.box(l, h * .26, d - p + .1, w / 2 - l / 2, .08, p / 2 - .05, c, .03);
-    a.box(l - .02, h * .22, d - p + .22, w / 2 - l / 2, .08 + h * .24, p / 2 - .11, c, .05);
+    a.box(l, h * .26, d - p + .1, x, .08, p / 2 - .05, c, .03);
+    a.box(l - .02, h * .22, d - p + .22, x, .08 + h * .24, p / 2 - .11, c, .05);
   },
   relax(a, w, d, h, c) {
     a.box(w * .8, .1, d * .7, 0, 0, 0, noir());
@@ -178,13 +178,14 @@ const F = {
   bloc(a, w, d, h, c) { a.box(w, h, d, 0, 0, 0, c, .006); }
 };
 
-// id, nom, rayon, L, P, H, couleur, modèle, options (z : hauteur du sol, on : se pose sur, sous : se glisse sous)
+// id, nom, rayon, L, P, H, couleur, modèle, options (z : hauteur du sol, on : se pose sur, sous : se glisse sous, mots : trouvé aussi avec ces mots)
 const COUL = ['#f3f3f0', '#cfcac0', '#8d9297', '#2f3236', '#b98b5a', '#6e4a2f', '#33647a', '#5f7f63', '#b5543c', '#d9a441'];
 const SUR = ['meubletv', 'buffet', 'commode', 'meublebas', 'lavevaisselle', 'table', 'bureau', 'ilot', 'lavelinge', 'chevet', 'congelateur', 'tablebasse', 'evier'];
 const CAT = Object.fromEntries([
   ['canape2', 'Canapé 2 places', 'Salon', 1.60, .88, .82, '#33647a', 'canape'],
   ['canape3', 'Canapé 3 places', 'Salon', 2.15, .92, .84, '#8d9297', 'canape'],
-  ['canapeangle', "Canapé d'angle", 'Salon', 2.50, 1.65, .84, '#cfcac0', 'angle'],
+  ['canapeangle', 'Canapé méridienne droite', 'Salon', 2.50, 1.65, .84, '#cfcac0', 'angle', { mots: 'angle' }],
+  ['canapeangleg', 'Canapé méridienne gauche', 'Salon', 2.50, 1.65, .84, '#cfcac0', 'angle', { gauche: 1, mots: 'angle' }],
   ['fauteuil', 'Fauteuil', 'Salon', .82, .85, .82, '#d9a441', 'canape'],
   ['relax', 'Fauteuil relax', 'Salon', .80, .92, 1.08, '#6e4a2f', 'relax'],
   ['tablebasse', 'Table basse', 'Salon', 1.00, .60, .40, BOIS, 'basse'],
