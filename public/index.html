@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Appartement T2 en 3D</title>
+<meta name="claude:search" content="Maquette 3D interactive d'un appartement T2 de 50,78 m² avec balcon, tirée de son plan. On y place des meubles et de l'électroménager, on les redimensionne au centimètre, on compare plusieurs versions et on visite à hauteur d'yeux. Aspect : maquette blanche posée sur un tapis de découpe bleu-vert. Autres noms : planificateur d'intérieur, simulateur d'aménagement, home planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17545c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Appartement">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Appartement T2 <small>50,78 m², balcon 5,85 m²</small></h1>
+  <details id="versions">
+    <summary id="vnom">Version 1</summary>
+    <div class="pop">
+      <div id="vliste"></div>
+      <label for="vrename">Nom de cette version</label>
+      <input id="vrename" maxlength="40" autocomplete="off">
+      <button id="vdup" type="button">Dupliquer pour comparer</button>
+      <button id="vplan" type="button">Nouvelle version d'après le plan</button>
+      <button id="vvide" type="button">Nouvelle version sans meubles</button>
+      <button id="vdel" type="button" class="rouge">Supprimer cette version</button>
+      <p id="sync">Enregistré dans ce navigateur.</p>
+    </div>
+  </details>
+  <div class="seg" role="group" aria-label="Vue">
+    <button type="button" data-vue="maquette" aria-pressed="true">Maquette</button>
+    <button type="button" data-vue="plan" aria-pressed="false">Plan</button>
+    <button type="button" data-vue="visite" aria-pressed="false">Visite</button>
+  </div>
+  <div class="outils">
+    <button type="button" id="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 9H8"/></svg></button>
+    <button type="button" id="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 9h4"/></svg></button>
+    <button type="button" id="photo" aria-label="Enregistrer une image" title="Enregistrer une image" hidden><svg viewBox="0 0 20 20"><path d="M2 6h4l1.5-2h5L14 6h4v10H2zM10 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></button>
+    <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
+  </div>
+</header>
+<main>
+  <aside id="panneau">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="cat" aria-selected="true">Ajouter</button>
+      <button type="button" role="tab" data-tab="poses" aria-selected="false">En place <span id="nb"></span></button>
+      <button type="button" role="tab" data-tab="appart" aria-selected="false">Appartement</button>
+      <button type="button" id="fermer" aria-label="Fermer le panneau">×</button>
+    </div>
+    <section id="t-cat">
+      <input id="q" type="search" placeholder="Chercher un meuble" aria-label="Chercher un meuble">
+      <div id="rayons"></div>
+    </section>
+    <section id="t-poses" hidden><ul id="liste"></ul></section>
+    <section id="t-appart" hidden>
+      <fieldset><legend>Sol des pièces sèches</legend><div class="choix" id="sols"></div></fieldset>
+      <fieldset><legend>Couleur des murs</legend><div class="choix" id="murs"></div></fieldset>
+      <label class="ligne">Hauteur sous plafond <span><input id="haut" type="number" min="220" max="320" step="1" inputmode="numeric"> cm</span></label>
+      <p class="note">Le plan n'indique pas cette hauteur. 250 cm est une valeur courante : corrigez-la après mesure.</p>
+      <label class="ligne">Saison du soleil
+        <select id="saison"><option value="172">Été</option><option value="80">Printemps, automne</option><option value="355">Hiver</option></select></label>
+      <label class="ligne"><span>Aligner contre les murs et les meubles</span><input id="aimant" type="checkbox" checked></label>
+      <label class="ligne"><span>Afficher les surfaces des pièces</span><input id="noms" type="checkbox" checked></label>
+      <p class="note">Les murs, portes et fenêtres sont relevés sur le plan au 1:60. Les hauteurs des fenêtres, les radiateurs, soffites et gaines apparentes n'y figurent pas. Mesurez sur place avant d'acheter.</p>
+    </section>
+  </aside>
+  <div id="scene">
+    <canvas id="c" tabindex="0" aria-label="Maquette 3D de l'appartement"></canvas>
+    <div id="ov"></div>
+    <div id="attente"><b>Montage de la maquette</b><span>Chargement du moteur 3D…</span></div>
+    <button type="button" id="ajouter">Ajouter un meuble</button>
+    <div id="coin"><p id="aide"></p><div id="aller" hidden></div></div>
+    <div id="bas">
+      <label id="lcoupe">Murs coupés à <output id="ocoupe"></output><input id="coupe" type="range" min="10" max="250" step="5"></label>
+      <label>Soleil à <output id="oheure"></output><input id="heure" type="range" min="7" max="23" step=".25"></label>
+    </div>
+    <form id="fiche" hidden>
+      <div class="tete"><input id="fnom" aria-label="Nom du meuble" maxlength="40" autocomplete="off"><button type="button" id="ffermer" aria-label="Fermer la fiche">×</button></div>
+      <p id="etat" role="status"></p>
+      <div id="dims"></div>
+      <div class="rot"><span>Rotation</span><button type="button" id="rg" aria-label="Tourner de 90° à gauche">−90°</button><input id="frot" type="number" step="5" inputmode="numeric" aria-label="Rotation en degrés"><button type="button" id="rd" aria-label="Tourner de 90° à droite">+90°</button></div>
+      <div class="choix" id="fcoul" role="group" aria-label="Couleur"></div>
+      <div class="actes"><button type="button" id="fdup">Dupliquer</button><button type="button" id="flock">Verrouiller</button><button type="button" id="fstd">Taille d'origine</button><button type="button" id="fdel" class="rouge">Supprimer</button></div>
+    </form>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js" integrity="sha384-EaVrsT3xCq/z7jaO1D8J5q+KotYHdHYt5FzpSzPgqJ0bLYtQz1nbTXowXiA3Mleu" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" integrity="sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl" crossorigin="anonymous"></script>
+<script src="plan.js"></script>
+<script src="meubles.js"></script>
+<script src="serveur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

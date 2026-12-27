@@ -1,0 +1,6 @@
+data
+.git
+.claude
+*.test.js
+README.md
+.env*
